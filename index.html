@@ -26,20 +26,30 @@ input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #e8d7b8;borde
 .muted{color:#94745b;line-height:1.5}
 .bigcode{font-size:35px;font-weight:bold;letter-spacing:7px;color:var(--red);text-align:center;padding:12px}
 .answer{display:block;width:100%;padding:14px;margin:9px 0;text-align:left;background:#fff5e3;color:#573c2b;border:1px solid #eedbb8;border-radius:12px}
-.answer:disabled{opacity:.65}
+.answer:disabled{opacity:.65;cursor:not-allowed}
 .player{padding:10px;border-bottom:1px solid #f1e7d8;display:flex;justify-content:space-between}
 .progress{height:9px;background:#f3e5cd;border-radius:20px;overflow:hidden}
 #bar{height:100%;width:0;background:linear-gradient(90deg,#bd1522,#f4c052)}
 footer{background:#740d18;color:#ffe3a7;text-align:center;padding:25px;margin-top:30px}
+#adminPanel{border:2px solid var(--gold);background:#fffaf0}
+.adminBtn{padding:11px;border:0;border-radius:10px;margin:4px;background:#790b17;color:white;font-weight:bold}
+#timer{font-size:27px;font-weight:bold;color:var(--red)}
+#funOverlay{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.falling{position:absolute;top:-80px;font-size:65px;animation:fall 3s linear forwards}
+.confetti{position:absolute;top:-25px;font-size:25px;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#freezeEffect{position:fixed;inset:0;background:#b9eaff99;z-index:9998;display:none;align-items:center;justify-content:center;text-align:center;font-size:35px;font-weight:bold;color:#174b75;pointer-events:none}
 </style>
 </head>
 <body>
+
 <div class="top">🇨🇳 MADE BY JAYJAY😀 🇨🇳</div>
 <header>
 <div class="flag">🇨🇳</div>
 <h1>JJ CHINESE ACADEMY</h1>
 <p>Discover China. Learn Pinyin. Have Fun.</p>
 </header>
+
 <main>
 <section class="card" id="entry">
 <h2>🎮 China Quiz Battle</h2>
@@ -65,15 +75,36 @@ footer{background:#740d18;color:#ffe3a7;text-align:center;padding:25px;margin-to
 <button class="action hidden" id="startBtn" onclick="startGame()">Quiz starten 🚀</button>
 </section>
 
+<section class="card hidden" id="adminPanel">
+<h2>👑 JAYJAY ADMINPANEL</h2>
+<p class="muted">Nur der Ersteller dieses Spiels sieht diese Steuerung.</p>
+<label>Zeit pro Frage</label>
+<select id="timeSelect">
+<option value="10">10 Sekunden</option>
+<option value="15">15 Sekunden</option>
+<option value="20">20 Sekunden</option>
+<option value="30" selected>30 Sekunden</option>
+<option value="45">45 Sekunden</option>
+<option value="60">60 Sekunden</option>
+</select>
+<button class="adminBtn" onclick="nextQuestion()">➡️ Nächste Frage</button>
+<button class="adminBtn" onclick="endGame()">🏁 Quiz beenden</button>
+<hr>
+<h3>🎉 Spaßaktionen für alle Spieler</h3>
+<button class="adminBtn" onclick="fun('poop')">💩 Kackhaufen + Sound</button>
+<button class="adminBtn" onclick="fun('confetti')">🎉 Konfetti</button>
+<button class="adminBtn" onclick="fun('freeze')">🧊 Freeze-Effekt</button>
+</section>
+
 <section class="card hidden" id="quiz">
 <h2>🎮 Chinese Quiz Battle</h2>
 <p id="categoryLabel" class="muted"></p>
 <div class="progress"><div id="bar"></div></div>
 <p id="questionCount"></p>
+<div id="timer">⏱️ 30</div>
 <h3 id="questionText"></h3>
 <div id="answers"></div>
 <p id="answerMsg" class="muted"></p>
-<button class="action hidden" id="nextBtn" onclick="nextQuestion()">Nächste Frage →</button>
 </section>
 
 <section class="card hidden" id="results">
@@ -82,6 +113,10 @@ footer{background:#740d18;color:#ffe3a7;text-align:center;padding:25px;margin-to
 <button class="secondary" onclick="location.reload()">Zurück</button>
 </section>
 </main>
+
+<div id="funOverlay"></div>
+<div id="freezeEffect">🧊 EINGEFROREN! 🧊</div>
+
 <footer>
 <div style="font-size:32px">🇨🇳</div>
 <strong>JJ CHINESE ACADEMY</strong><br>
@@ -90,10 +125,10 @@ MADE BY JAYJAY😀
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getDatabase,ref,set,get,update,onValue,runTransaction}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-import {getAuth,signInAnonymously}
-from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+ getDatabase,ref,set,get,update,onValue,runTransaction
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyC3cWR5qGR6xuMfDFJR_kXkGfhODSwj_sg",
@@ -108,11 +143,18 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig);
 const db=getDatabase(app);
 const auth=getAuth(app);
-let uid=null,roomCode=null,isHost=false,roomData=null;
-let currentQuestion=-1,answered=false,stopRoom=null,stopPlayers=null;
+
+let uid=null;
+let roomCode=null;
+let isHost=false;
+let roomData=null;
+let currentQuestion=-1;
+let answered=false;
+let timerInterval=null;
+let lastEffect=null;
 
 const categories=[
-{ name:"🍜 Essen & Restaurant", questions:[
+{name:"🍜 Essen & Restaurant",questions:[
 ["Was bedeutet kǎo yā?",["Pekingente","Wasser","Zucker","Gurke"],0],
 ["Was bedeutet yā gān?",["Entenleber","Salz","Wasser","Zwiebel"],0],
 ["Was bedeutet yā jià?",["Entengerippe","Gurkenstreifen","Zucker","Sauce"],0],
@@ -124,7 +166,7 @@ const categories=[
 ["Was bedeutet xiǎo yā?",["Kleine Ente","Große Ente","Pekingente","Entenleber"],0],
 ["Was bedeutet sū?",["Knusprig","Süß","Salzig","Wässrig"],0]
 ]},
-{ name:"🥒 Zutaten & Lebensmittel", questions:[
+{name:"🥒 Zutaten & Lebensmittel",questions:[
 ["Was bedeutet yán?",["Salz","Wasser","Zucker","Knoblauch"],0],
 ["Was bedeutet shuǐ?",["Wasser","Salz","Zucker","Sauce"],0],
 ["Was bedeutet bái táng?",["Weißer Zucker","Pfeffersalz","Knoblauchpaste","Gurke"],0],
@@ -136,7 +178,7 @@ const categories=[
 ["Welche Vokabel bedeutet Weißer Zucker?",["bái táng","jiāo yán","suàn ní","cōng sī"],0],
 ["Welche Vokabel bedeutet Frühlingszwiebel-Streifen?",["cōng sī","huáng guā tiáo","hé yè bǐng","yā jià"],0]
 ]},
-{ name:"💰 Chinesisches Geld", questions:[
+{name:"💰 Chinesisches Geld",questions:[
 ["Was bedeutet qián?",["Geld","Wasser","Salz","Ente"],0],
 ["Was bedeutet yuán?",["Yuan","Jiao","Fen","Geldschein"],0],
 ["Was bedeutet jiǎo?",["Jiao","Yuan","Fen","Geld"],0],
@@ -148,7 +190,7 @@ const categories=[
 ["Wie viele Fen sind ein Yuan?",["100","10","5","20"],0],
 ["Welche drei Begriffe gehören zum Geldthema?",["yuán, jiǎo und fēn","shuǐ, yán und sū","kǎo yā, yā gān und yā jià","cōng sī, suàn ní und sū"],0]
 ]},
-{ name:"📚 Pinyin-Mix", questions:[
+{name:"📚 Pinyin-Mix",questions:[
 ["Welche Vokabel bedeutet Pekingente?",["kǎo yā","shuǐ","yán","fēn"],0],
 ["Welche Vokabel bedeutet süße Bohnensauce?",["tián miàn jiàng","jiāo yán","bái táng","suàn ní"],0],
 ["Welche Vokabel bedeutet Lotusblatt-Pfannkuchen?",["hé yè bǐng","cōng sī","yā gān","sū"],0],
@@ -162,75 +204,161 @@ const categories=[
 ]}
 ];
 
-let allQuestions=categories.flatMap((c,ci)=>c.questions.map((q,qi)=>({
-category:c.name,q:q[0],answers:q[1],correct:q[2],id:ci+"_"+qi
-})));
+const allQuestions=categories.flatMap((c,ci)=>
+ c.questions.map((q,qi)=>({
+  category:c.name,
+  q:q[0],
+  answers:q[1],
+  correct:q[2],
+  id:ci+"_"+qi
+ }))
+);
 
 function msg(id,text){document.getElementById(id).textContent=text}
 function show(id){document.getElementById(id).classList.remove("hidden")}
 function hide(id){document.getElementById(id).classList.add("hidden")}
 function cleanName(){return document.getElementById("name").value.trim().slice(0,18)}
 function makeCode(){return String(Math.floor(100000+Math.random()*900000))}
-function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
-
-async function boot(){
- try{const cred=await signInAnonymously(auth);uid=cred.user.uid;}
- catch(e){msg("entryMsg","Anmeldung fehlgeschlagen: "+e.message);}
+function shuffle(a){
+ const result=[...a];
+ for(let i=result.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [result[i],result[j]]=[result[j],result[i]];
+ }
+ return result;
 }
-await boot();
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+try{
+ const cred=await signInAnonymously(auth);
+ uid=cred.user.uid;
+}catch(e){
+ msg("entryMsg","Anmeldung fehlgeschlagen: "+e.message);
+}
 
 window.createGame=async()=>{
- if(!uid)return msg("entryMsg","Bitte Seite neu laden und erneut versuchen.");
- const name=cleanName();if(!name)return msg("entryMsg","Bitte gib zuerst deinen Namen ein.");
+ if(!uid)return msg("entryMsg","Anmeldung fehlt. Bitte Seite neu laden.");
+ const name=cleanName();
+ if(!name)return msg("entryMsg","Bitte gib zuerst deinen Namen ein.");
  try{
-  let code=makeCode(),r=ref(db,"rooms/"+code);
+  let code=makeCode();
+  let r=ref(db,"rooms/"+code);
   let exists=await get(r);
-  while(exists.exists()){code=makeCode();r=ref(db,"rooms/"+code);exists=await get(r);}
-  roomCode=code;isHost=true;
-  await set(r,{host:uid,status:"lobby",questionIndex:-1,createdAt:Date.now()});
-  await set(ref(db,`rooms/${code}/players/${uid}`),{name,score:0,joinedAt:Date.now()});
+  while(exists.exists()){
+   code=makeCode();
+   r=ref(db,"rooms/"+code);
+   exists=await get(r);
+  }
+  roomCode=code;
+  isHost=true;
+  await set(r,{
+   host:uid,
+   status:"lobby",
+   questionIndex:-1,
+   createdAt:Date.now()
+  });
+  await set(ref(db,`rooms/${code}/players/${uid}`),{
+   name,score:0,joinedAt:Date.now()
+  });
   enterRoom();
- }catch(e){msg("entryMsg","Fehler: "+e.message);}
+ }catch(e){
+  msg("entryMsg","Fehler: "+e.message);
+ }
 };
 
 window.joinGame=async()=>{
  if(!uid)return msg("entryMsg","Bitte Seite neu laden.");
- const name=cleanName(),code=document.getElementById("codeInput").value.trim();
+ const name=cleanName();
+ const code=document.getElementById("codeInput").value.trim();
  if(!name)return msg("entryMsg","Bitte gib deinen Namen ein.");
  if(!/^\d{6}$/.test(code))return msg("entryMsg","Bitte gib einen sechsstelligen Spielcode ein.");
  try{
-  const r=ref(db,"rooms/"+code),snap=await get(r);
+  const r=ref(db,"rooms/"+code);
+  const snap=await get(r);
   if(!snap.exists())return msg("entryMsg","Diesen Spielcode gibt es nicht.");
   if(snap.val().status!=="lobby")return msg("entryMsg","Das Quiz hat bereits begonnen.");
-  roomCode=code;isHost=false;
-  await set(ref(db,`rooms/${code}/players/${uid}`),{name,score:0,joinedAt:Date.now()});
+  roomCode=code;
+  isHost=false;
+  await set(ref(db,`rooms/${code}/players/${uid}`),{
+   name,score:0,joinedAt:Date.now()
+  });
   enterRoom();
- }catch(e){msg("entryMsg","Fehler: "+e.message);}
+ }catch(e){
+  msg("entryMsg","Fehler: "+e.message);
+ }
 };
 
 function enterRoom(){
- hide("entry");show("lobby");
+ hide("entry");
+ show("lobby");
  document.getElementById("roomCode").textContent=roomCode;
- if(isHost)show("startBtn");
- stopRoom=onValue(ref(db,"rooms/"+roomCode),snap=>{
+
+ if(isHost){
+  show("startBtn");
+  show("adminPanel");
+ }
+
+ onValue(ref(db,"rooms/"+roomCode),snap=>{
   if(!snap.exists())return;
   roomData=snap.val();
-  msg("roomStatus",roomData.status==="lobby"?"Warte auf den Spielstart ...":roomData.status==="finished"?"Quiz beendet!":"Quiz läuft!");
-  if(roomData.status==="playing"){show("quiz");hide("lobby");renderQuestion();}
-  if(roomData.status==="finished"){hide("quiz");hide("lobby");show("results");renderFinal();}
+
+  msg("roomStatus",
+   roomData.status==="lobby"?"Warte auf Spieler ...":
+   roomData.status==="finished"?"Quiz beendet!":"Quiz läuft!"
+  );
+
+  if(roomData.status==="lobby"){
+   show("lobby");
+   hide("quiz");
+  }
+
+  if(roomData.status==="playing"){
+   hide("lobby");
+   show("quiz");
+   renderQuestion();
+  }
+
+  if(roomData.status==="finished"){
+   clearInterval(timerInterval);
+   hide("quiz");
+   hide("lobby");
+   show("results");
+   renderFinal();
+  }
  });
- stopPlayers=onValue(ref(db,`rooms/${roomCode}/players`),snap=>{
+
+ onValue(ref(db,`rooms/${roomCode}/players`),snap=>{
   const players=snap.val()||{};
-  document.getElementById("players").innerHTML=Object.entries(players).map(([id,p])=>
-   `<div class="player"><span>${escapeHTML(p.name||"Spieler")}${id===roomData?.host?" 👑":""}</span><b>${p.score||0} ⭐</b></div>`
-  ).join("");
+  document.getElementById("players").innerHTML=
+   Object.entries(players).map(([id,p])=>
+    `<div class="player"><span>${escapeHTML(p.name||"Spieler")}${id===roomData?.host?" 👑":""}</span><b>${p.score||0} ⭐</b></div>`
+   ).join("");
   renderFinal();
+ });
+
+ onValue(ref(db,`rooms/${roomCode}/effect`),snap=>{
+  const effect=snap.val();
+  if(!effect||effect.id===lastEffect)return;
+  lastEffect=effect.id;
+  playEffect(effect.type);
  });
 }
 
 window.startGame=async()=>{
  if(!isHost)return;
- await update(ref(db,"rooms/"+roomCode),{status:"playing",questionIndex:0});
+ const seconds=Number(document.getElementById("timeSelect").value);
+ const answerOrders=allQuestions.map(()=>shuffle([0,1,2,3]));
+ await update(ref(db,"rooms/"+roomCode),{
+  status:"playing",
+  questionIndex:0,
+  timeLimit:seconds,
+  answerOrders,
+  deadline:Date.now()+seconds*1000
+ });
 };
 
 function renderQuestion(){
@@ -238,7 +366,10 @@ function renderQuestion(){
  const index=roomData.questionIndex;
  if(index<0||index>=allQuestions.length)return;
  if(currentQuestion===index)return;
- currentQuestion=index;answered=false;
+
+ currentQuestion=index;
+ answered=false;
+
  const q=allQuestions[index];
  msg("categoryLabel",q.category);
  msg("questionCount",`Frage ${index+1} von ${allQuestions.length}`);
@@ -246,51 +377,163 @@ function renderQuestion(){
  document.getElementById("bar").style.width=(index/allQuestions.length*100)+"%";
  document.getElementById("answers").innerHTML="";
  msg("answerMsg","");
- hide("nextBtn");
- q.answers.forEach((a,i)=>{
-  const b=document.createElement("button");b.className="answer";b.textContent=a;
-  b.onclick=()=>submitAnswer(i,b);document.getElementById("answers").appendChild(b);
+ const order=roomData.answerOrders?.[index]||[0,1,2,3];
+
+ order.forEach(originalIndex=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=q.answers[originalIndex];
+  b.onclick=()=>submitAnswer(originalIndex);
+  document.getElementById("answers").appendChild(b);
  });
+
+ startTimer();
 }
 
-async function submitAnswer(choice,button){
- if(answered)return;answered=true;
- document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
- const q=allQuestions[currentQuestion],correct=choice===q.correct;
- const answerRef=ref(db,`rooms/${roomCode}/answers/${uid}/${currentQuestion}`);
- try{
-  const result=await runTransaction(answerRef,current=>current===null?{choice,correct,at:Date.now()}:current);
-  if(result.committed&&correct){
-   await runTransaction(ref(db,`rooms/${roomCode}/players/${uid}/score`),s=>(s||0)+1);
+function startTimer(){
+ clearInterval(timerInterval);
+ const deadline=roomData.deadline||Date.now()+30000;
+
+ const tick=()=>{
+  const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+  msg("timer",`⏱️ ${left} Sekunden`);
+  if(left<=0){
+   clearInterval(timerInterval);
+   document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+   if(!answered)msg("answerMsg","⏰ Zeit abgelaufen!");
   }
-  msg("answerMsg",result.committed?(correct?"🎉 Richtig! +1 Punkt":"💡 Leider falsch!"):"Du hast schon geantwortet.");
- }catch(e){msg("answerMsg","Antwort konnte nicht gespeichert werden: "+e.message);}
- if(isHost)show("nextBtn");
+ };
+ tick();
+ timerInterval=setInterval(tick,250);
+}
+
+async function submitAnswer(choice){
+ if(answered)return;
+ if(Date.now()>(roomData.deadline||0)){
+  msg("answerMsg","⏰ Die Zeit ist abgelaufen!");
+  return;
+ }
+
+ answered=true;
+ clearInterval(timerInterval);
+ document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+
+ const q=allQuestions[currentQuestion];
+ const correct=choice===q.correct;
+ const answerRef=ref(db,`rooms/${roomCode}/answers/${uid}/${currentQuestion}`);
+
+ try{
+  const result=await runTransaction(answerRef,current=>
+   current===null?{choice,correct,at:Date.now()}:current
+  );
+
+  if(result.committed&&correct){
+   await runTransaction(
+    ref(db,`rooms/${roomCode}/players/${uid}/score`),
+    score=>(score||0)+1
+   );
+  }
+
+  msg("answerMsg",
+   result.committed?
+    (correct?"🎉 Richtig! +1 Punkt":"💡 Leider falsch!"):
+    "Du hast schon geantwortet."
+  );
+ }catch(e){
+  msg("answerMsg","Antwort konnte nicht gespeichert werden: "+e.message);
+ }
 }
 
 window.nextQuestion=async()=>{
- if(!isHost)return;
- const next=(roomData?.questionIndex??0)+1;
+ if(!isHost||!roomData||roomData.status!=="playing")return;
+
+ const next=(roomData.questionIndex??0)+1;
  if(next>=allQuestions.length){
-  await update(ref(db,"rooms/"+roomCode),{status:"finished"});
- }else{
-  currentQuestion=-1;
-  await update(ref(db,"rooms/"+roomCode),{questionIndex:next});
+  await endGame();
+  return;
  }
+
+ currentQuestion=-1;
+ const seconds=Number(document.getElementById("timeSelect").value);
+ await update(ref(db,"rooms/"+roomCode),{
+  questionIndex:next,
+  timeLimit:seconds,
+  deadline:Date.now()+seconds*1000
+ });
 };
+
+window.endGame=async()=>{
+ if(!isHost)return;
+ clearInterval(timerInterval);
+ await update(ref(db,"rooms/"+roomCode),{status:"finished"});
+};
+
+window.fun=async(type)=>{
+ if(!isHost)return;
+ await update(ref(db,"rooms/"+roomCode),{
+  effect:{type,id:Date.now()+"_"+Math.random()}
+ });
+};
+
+function playEffect(type){
+ const overlay=document.getElementById("funOverlay");
+
+ if(type==="poop"){
+  const item=document.createElement("div");
+  item.className="falling";
+  item.textContent="💩";
+  item.style.left=Math.random()*85+"vw";
+  overlay.appendChild(item);
+  setTimeout(()=>item.remove(),3500);
+
+  // Kurzer, synthetischer Quatsch-Sound
+  try{
+   const ctx=new (window.AudioContext||window.webkitAudioContext)();
+   const osc=ctx.createOscillator();
+   const gain=ctx.createGain();
+   osc.type="sawtooth";
+   osc.frequency.setValueAtTime(130,ctx.currentTime);
+   osc.frequency.exponentialRampToValueAtTime(55,ctx.currentTime+.35);
+   gain.gain.setValueAtTime(.12,ctx.currentTime);
+   gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.4);
+   osc.connect(gain);
+   gain.connect(ctx.destination);
+   osc.start();
+   osc.stop(ctx.currentTime+.4);
+   setTimeout(()=>ctx.close(),700);
+  }catch(e){}
+ }
+
+ if(type==="confetti"){
+  for(let i=0;i<45;i++){
+   const item=document.createElement("div");
+   item.className="confetti";
+   item.textContent=["🎉","⭐","✨","🎊"][i%4];
+   item.style.left=Math.random()*100+"vw";
+   item.style.animationDelay=Math.random()+"s";
+   overlay.appendChild(item);
+   setTimeout(()=>item.remove(),4500);
+  }
+ }
+
+ if(type==="freeze"){
+  const f=document.getElementById("freezeEffect");
+  f.style.display="flex";
+  setTimeout(()=>f.style.display="none",2500);
+ }
+}
 
 function renderFinal(){
  if(!roomCode)return;
  get(ref(db,`rooms/${roomCode}/players`)).then(s=>{
-  const p=s.val()||{};
-  const sorted=Object.values(p).sort((a,b)=>(b.score||0)-(a.score||0));
-  document.getElementById("finalPlayers").innerHTML=sorted.map((x,i)=>
-   `<div class="player"><span>${i+1}. ${escapeHTML(x.name||"Spieler")}</span><b>${x.score||0} ⭐</b></div>`
-  ).join("");
+  const players=s.val()||{};
+  const sorted=Object.values(players).sort((a,b)=>(b.score||0)-(a.score||0));
+  document.getElementById("finalPlayers").innerHTML=
+   sorted.map((p,i)=>
+    `<div class="player"><span>${i+1}. ${escapeHTML(p.name||"Spieler")}</span><b>${p.score||0} ⭐</b></div>`
+   ).join("");
  });
 }
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 </script>
 </body>
 </html>
-
