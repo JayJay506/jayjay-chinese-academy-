@@ -3,440 +3,294 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JJ Chinese Academy 🇨🇳</title>
 <style>
-:root{
-  --red:#b51220;
-  --dark:#760b17;
-  --gold:#f5c45b;
-  --cream:#fff8e9;
-  --ink:#38251f;
-}
+:root{--red:#b51220;--dark:#760b17;--gold:#f5c45b;--cream:#fff8e9}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--cream);
-  color:var(--ink);
-}
-.top{
-  background:#650914;
-  color:#ffdf91;
-  text-align:center;
-  padding:13px;
-  font-weight:bold;
-  letter-spacing:2px;
-}
-header{
-  background:linear-gradient(135deg,#790b17,#d51d2b);
-  color:white;
-  text-align:center;
-  padding:35px 15px;
-  border-bottom:5px solid var(--gold);
-}
-.flag{font-size:65px}
-header h1{
-  font-size:clamp(27px,6vw,43px);
-  margin:10px 0;
-  letter-spacing:2px;
-}
+body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:#38251f}
+.top{background:#650914;color:#ffdf91;text-align:center;padding:13px;font-weight:bold;letter-spacing:2px}
+header{background:linear-gradient(135deg,#790b17,#d51d2b);color:white;text-align:center;padding:28px 12px;border-bottom:5px solid var(--gold)}
+header .flag{font-size:55px}
+header h1{margin:8px;font-size:clamp(25px,6vw,40px)}
 header p{color:#ffe7bd}
-.tag{
-  display:inline-block;
-  background:#ffdf91;
-  color:#790d18;
-  padding:9px 17px;
-  border-radius:30px;
-  font-size:12px;
-  font-weight:bold;
-}
-nav{
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:8px;
-  padding:13px 8px;
-  background:#fff0d0;
-  position:sticky;
-  top:0;
-  z-index:5;
-}
-nav button{
-  background:white;
-  color:#8d1420;
-  border:1px solid #f0d7a3;
-  border-radius:30px;
-  padding:12px 16px;
-  font-weight:bold;
-  cursor:pointer;
-}
-nav button.active{
-  background:var(--red);
-  color:white;
-}
-main{
-  max-width:950px;
-  margin:auto;
-  padding:18px;
-}
-section{display:none}
-section.active{display:block}
-.card{
-  background:white;
-  border:1px solid #f0dfc0;
-  border-radius:20px;
-  padding:22px;
-  margin:15px 0;
-  box-shadow:0 5px 18px #6b301012;
-}
-.hero{
-  text-align:center;
-  padding:35px 20px;
-  background:linear-gradient(140deg,#fff,#ffedc8);
-}
+main{max-width:850px;margin:auto;padding:16px}
+.card{background:white;border:1px solid #f0dfc0;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #6b301012}
 h2{color:var(--red)}
-.subtitle{
-  color:#94745b;
-  line-height:1.6;
-}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-  gap:14px;
-}
-.tile{
-  background:white;
-  text-align:center;
-  padding:22px;
-  border:1px solid #f0dfc0;
-  border-radius:18px;
-}
-.tile .emoji{font-size:36px}
-.tile h3{color:var(--red)}
-.word{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  padding:14px 3px;
-  border-bottom:1px solid #f1e7d8;
-}
-.pinyin{
-  color:#a50e1c;
-  font-size:18px;
-  font-weight:bold;
-}
-.meaning{
-  color:#76645b;
-  text-align:right;
-  font-size:14px;
-}
-.action{
-  background:linear-gradient(120deg,#b51220,#e02c35);
-  color:white;
-  border:0;
-  border-radius:13px;
-  padding:14px 21px;
-  font-weight:bold;
-  cursor:pointer;
-}
-.answer{
-  display:block;
-  width:100%;
-  padding:14px;
-  margin:9px 0;
-  text-align:left;
-  background:#fff5e3;
-  color:#573c2b;
-  border:1px solid #eedbb8;
-  border-radius:12px;
-  cursor:pointer;
-  font-size:15px;
-}
-.answer:hover{background:#ffe5b1}
-.progress{
-  height:10px;
-  background:#f3e5cd;
-  border-radius:20px;
-  overflow:hidden;
-  margin:15px 0;
-}
-#bar{
-  height:100%;
-  width:0%;
-  background:linear-gradient(90deg,#bd1522,#f4c052);
-  transition:.3s;
-}
-#feedback{
-  min-height:25px;
-  font-weight:bold;
-}
-.score{
-  color:#a70d1a;
-  font-weight:bold;
-}
-input{
-  width:100%;
-  padding:13px;
-  margin:7px 0;
-  border:1px solid #e8d7b8;
-  border-radius:12px;
-  font-size:16px;
-}
-footer{
-  background:#740d18;
-  color:#ffe3a7;
-  text-align:center;
-  padding:30px 15px;
-  margin-top:35px;
-  line-height:1.9;
-}
-footer strong{letter-spacing:3px}
-.small{font-size:12px}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.action{background:linear-gradient(120deg,#b51220,#e02c35);color:white;border:0;border-radius:12px;padding:13px 18px;font-weight:bold;margin:5px 3px}
+.secondary{background:#fff0d0;color:#8d1420;border:1px solid #f0d7a3;border-radius:12px;padding:12px;margin:5px 3px}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #e8d7b8;border-radius:12px}
+.hidden{display:none!important}
+.muted{color:#94745b;line-height:1.5}
+.bigcode{font-size:35px;font-weight:bold;letter-spacing:7px;color:var(--red);text-align:center;padding:12px}
+.answer{display:block;width:100%;padding:14px;margin:9px 0;text-align:left;background:#fff5e3;color:#573c2b;border:1px solid #eedbb8;border-radius:12px}
+.answer:disabled{opacity:.65}
+.player{padding:10px;border-bottom:1px solid #f1e7d8;display:flex;justify-content:space-between}
+.progress{height:9px;background:#f3e5cd;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#bd1522,#f4c052)}
+footer{background:#740d18;color:#ffe3a7;text-align:center;padding:25px;margin-top:30px}
 </style>
 </head>
-
 <body>
-
 <div class="top">🇨🇳 MADE BY JAYJAY😀 🇨🇳</div>
-
 <header>
-  <div class="flag">🇨🇳</div>
-  <h1>JJ CHINESE ACADEMY</h1>
-  <p>Discover China. Learn Pinyin. Have Fun.</p>
-  <div class="tag">YOUR PERSONAL CHINESE CLASSROOM</div>
+<div class="flag">🇨🇳</div>
+<h1>JJ CHINESE ACADEMY</h1>
+<p>Discover China. Learn Pinyin. Have Fun.</p>
 </header>
-
-<nav>
-  <button class="active" onclick="showPage('home',this)">🏠 Start</button>
-  <button onclick="showPage('vocab',this)">📚 Vokabeln</button>
-  <button onclick="showPage('money',this)">💰 Geld</button>
-  <button onclick="showPage('quiz',this)">🎮 Quiz</button>
-</nav>
-
 <main>
-
-<section id="home" class="active">
-  <div class="card hero">
-    <div style="font-size:48px">🏮 🐉 🏮</div>
-    <h2>Willkommen in deiner China Academy!</h2>
-    <p class="subtitle">
-      Lerne die Vokabeln aus deinem Chinesischkurs,
-      übe Pinyin und teste dein Wissen im Quiz.
-    </p>
-    <button class="action" onclick="showPage('vocab')">
-      Jetzt lernen →
-    </button>
-  </div>
-
-  <div class="grid">
-    <div class="tile">
-      <div class="emoji">📚</div>
-      <h3>Vokabeln</h3>
-      <p class="subtitle">Lerne die Wörter aus deinem Arbeitsblatt.</p>
-    </div>
-    <div class="tile">
-      <div class="emoji">💰</div>
-      <h3>Chinesisches Geld</h3>
-      <p class="subtitle">Übe Yuan, Jiao und Fen.</p>
-    </div>
-    <div class="tile">
-      <div class="emoji">🏆</div>
-      <h3>Quiz-Challenge</h3>
-      <p class="subtitle">Teste dich und sammle Punkte.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>✨ Dein Lernziel</h2>
-    <p>Jeden Tag ein bisschen besser in Chinesisch werden!</p>
-    <p class="subtitle">Made by JayJay😀</p>
-  </div>
+<section class="card" id="entry">
+<h2>🎮 China Quiz Battle</h2>
+<p class="muted">Erstelle ein Spiel oder tritt mit einem Spielcode bei.</p>
+<label>Dein Spielername</label>
+<input id="name" maxlength="18" placeholder="Zum Beispiel JayJay">
+<button class="action" onclick="createGame()">Spiel erstellen</button>
+<hr>
+<label>Spielcode</label>
+<input id="codeInput" maxlength="6" inputmode="numeric" placeholder="6-stelliger Code">
+<button class="secondary" onclick="joinGame()">Spiel beitreten</button>
+<p id="entryMsg" class="muted"></p>
 </section>
 
-<section id="vocab">
-  <div class="card">
-    <h2>📚 Deine Pinyin-Vokabeln</h2>
-    <p class="subtitle">
-      Die Wörter von deinem Arbeitsblatt mit deutscher Übersetzung.
-    </p>
-    <div id="words"></div>
-  </div>
+<section class="card hidden" id="lobby">
+<h2>🏮 Spiel-Lobby</h2>
+<p>Dein Spielcode:</p>
+<div class="bigcode" id="roomCode">------</div>
+<p class="muted">Teile diesen Code mit deiner Klasse!</p>
+<p id="roomStatus">Warte auf Spieler ...</p>
+<h3>👥 Spieler</h3>
+<div id="players"></div>
+<button class="action hidden" id="startBtn" onclick="startGame()">Quiz starten 🚀</button>
 </section>
 
-<section id="money">
-  <div class="card">
-    <h2>💰 Chinesisches Geld</h2>
-    <p class="subtitle">Begriffe aus deinen Notizen.</p>
-
-    <div class="word"><span class="pinyin">qián</span><span class="meaning">Geld</span></div>
-    <div class="word"><span class="pinyin">yuán</span><span class="meaning">Yuan</span></div>
-    <div class="word"><span class="pinyin">jiǎo</span><span class="meaning">Jiao</span></div>
-    <div class="word"><span class="pinyin">fēn</span><span class="meaning">Fen</span></div>
-    <div class="word"><span class="pinyin">wǔ jiǎo</span><span class="meaning">Fünf Jiao</span></div>
-    <div class="word"><span class="pinyin">yī yuán</span><span class="meaning">Ein Yuan</span></div>
-
-    <div class="tile" style="margin-top:20px">
-      <div class="emoji">🧮</div>
-      <h3>Merke dir!</h3>
-      <p>1 Yuan = 10 Jiao</p>
-      <p>1 Jiao = 10 Fen</p>
-      <p>1 Yuan = 100 Fen</p>
-    </div>
-  </div>
+<section class="card hidden" id="quiz">
+<h2>🎮 Chinese Quiz Battle</h2>
+<p id="categoryLabel" class="muted"></p>
+<div class="progress"><div id="bar"></div></div>
+<p id="questionCount"></p>
+<h3 id="questionText"></h3>
+<div id="answers"></div>
+<p id="answerMsg" class="muted"></p>
+<button class="action hidden" id="nextBtn" onclick="nextQuestion()">Nächste Frage →</button>
 </section>
 
-<section id="quiz">
-  <div class="card">
-    <h2>🎮 Chinese Quiz Challenge</h2>
-    <p class="subtitle">Wie viele Fragen kannst du richtig beantworten?</p>
-    <div class="progress"><div id="bar"></div></div>
-    <p id="progressText">Bereit?</p>
-    <h3 id="question">Drücke auf Quiz starten!</h3>
-    <div id="answers"></div>
-    <p id="feedback"></p>
-    <p class="score" id="score">⭐ Punkte: 0</p>
-    <button class="action" id="next" onclick="nextQuestion()">Quiz starten</button>
-  </div>
+<section class="card hidden" id="results">
+<h2>🏆 Rangliste</h2>
+<div id="finalPlayers"></div>
+<button class="secondary" onclick="location.reload()">Zurück</button>
 </section>
-
 </main>
-
 <footer>
-  <div style="font-size:35px">🇨🇳</div>
-  <strong>JJ CHINESE ACADEMY</strong>
-  <br>
-  MADE BY JAYJAY😀
-  <br>
-  <span class="small">Learn something new every day.</span>
+<div style="font-size:32px">🇨🇳</div>
+<strong>JJ CHINESE ACADEMY</strong><br>
+MADE BY JAYJAY😀
 </footer>
 
-<script>
-const vocabulary = [
-  ["quán jù dé","Name eines bekannten Pekingenten-Restaurants"],
-  ["kǎo yā","Pekingente / gebratene Ente"],
-  ["yā jià","Entengerippe"],
-  ["yán","Salz"],
-  ["shuǐ","Wasser"],
-  ["yā gān","Entenleber"],
-  ["hé yè bǐng","Lotusblatt-Pfannkuchen"],
-  ["cōng sī","Frühlingszwiebel-Streifen"],
-  ["tián miàn jiàng","Süße Bohnensauce"],
-  ["huáng guā tiáo","Gurkenstreifen"],
-  ["suàn ní","Knoblauchpaste"],
-  ["bái táng","Weißer Zucker"],
-  ["jiāo yán","Pfeffersalz"],
-  ["xiǎo yā","Kleine Ente"],
-  ["sū","Knusprig"]
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getDatabase,ref,set,get,update,onValue,runTransaction}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import {getAuth,signInAnonymously}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyC3cWR5qGR6xuMfDFJR_kXkGfhODSwj_sg",
+ authDomain:"china-24c09.firebaseapp.com",
+ databaseURL:"https://china-24c09-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"china-24c09",
+ storageBucket:"china-24c09.firebasestorage.app",
+ messagingSenderId:"137007092194",
+ appId:"1:137007092194:web:933e0dce509392344469bb"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app);
+const auth=getAuth(app);
+let uid=null,roomCode=null,isHost=false,roomData=null;
+let currentQuestion=-1,answered=false,stopRoom=null,stopPlayers=null;
+
+const categories=[
+{ name:"🍜 Essen & Restaurant", questions:[
+["Was bedeutet kǎo yā?",["Pekingente","Wasser","Zucker","Gurke"],0],
+["Was bedeutet yā gān?",["Entenleber","Salz","Wasser","Zwiebel"],0],
+["Was bedeutet yā jià?",["Entengerippe","Gurkenstreifen","Zucker","Sauce"],0],
+["Was bedeutet hé yè bǐng?",["Lotusblatt-Pfannkuchen","Knoblauchpaste","Entenleber","Salz"],0],
+["Was bedeutet cōng sī?",["Frühlingszwiebel-Streifen","Gurkenstreifen","Weißer Zucker","Wasser"],0],
+["Was bedeutet tián miàn jiàng?",["Süße Bohnensauce","Knoblauchpaste","Pfeffersalz","Wasser"],0],
+["Was bedeutet huáng guā tiáo?",["Gurkenstreifen","Zwiebelstreifen","Pfannkuchen","Entenleber"],0],
+["Was bedeutet suàn ní?",["Knoblauchpaste","Süße Sauce","Salz","Zucker"],0],
+["Was bedeutet xiǎo yā?",["Kleine Ente","Große Ente","Pekingente","Entenleber"],0],
+["Was bedeutet sū?",["Knusprig","Süß","Salzig","Wässrig"],0]
+]},
+{ name:"🥒 Zutaten & Lebensmittel", questions:[
+["Was bedeutet yán?",["Salz","Wasser","Zucker","Knoblauch"],0],
+["Was bedeutet shuǐ?",["Wasser","Salz","Zucker","Sauce"],0],
+["Was bedeutet bái táng?",["Weißer Zucker","Pfeffersalz","Knoblauchpaste","Gurke"],0],
+["Was bedeutet jiāo yán?",["Pfeffersalz","Weißer Zucker","Wasser","Frühlingszwiebel"],0],
+["Welche Vokabel bedeutet Knoblauchpaste?",["suàn ní","yán","shuǐ","sū"],0],
+["Welche Vokabel bedeutet Gurkenstreifen?",["huáng guā tiáo","cōng sī","bái táng","yā gān"],0],
+["Welche Vokabel bedeutet Wasser?",["shuǐ","yán","sū","qián"],0],
+["Welche Vokabel bedeutet Salz?",["yán","yuán","jiǎo","fēn"],0],
+["Welche Vokabel bedeutet Weißer Zucker?",["bái táng","jiāo yán","suàn ní","cōng sī"],0],
+["Welche Vokabel bedeutet Frühlingszwiebel-Streifen?",["cōng sī","huáng guā tiáo","hé yè bǐng","yā jià"],0]
+]},
+{ name:"💰 Chinesisches Geld", questions:[
+["Was bedeutet qián?",["Geld","Wasser","Salz","Ente"],0],
+["Was bedeutet yuán?",["Yuan","Jiao","Fen","Geldschein"],0],
+["Was bedeutet jiǎo?",["Jiao","Yuan","Fen","Geld"],0],
+["Was bedeutet fēn?",["Fen","Yuan","Jiao","Ente"],0],
+["Was bedeutet wǔ jiǎo?",["Fünf Jiao","Ein Yuan","Zehn Fen","Fünf Yuan"],0],
+["Was bedeutet yī yuán?",["Ein Yuan","Ein Jiao","Zehn Yuan","Fünf Fen"],0],
+["Wie viele Jiao sind ein Yuan?",["10","5","20","100"],0],
+["Wie viele Fen sind ein Jiao?",["10","5","2","100"],0],
+["Wie viele Fen sind ein Yuan?",["100","10","5","20"],0],
+["Welche drei Begriffe gehören zum Geldthema?",["yuán, jiǎo und fēn","shuǐ, yán und sū","kǎo yā, yā gān und yā jià","cōng sī, suàn ní und sū"],0]
+]},
+{ name:"📚 Pinyin-Mix", questions:[
+["Welche Vokabel bedeutet Pekingente?",["kǎo yā","shuǐ","yán","fēn"],0],
+["Welche Vokabel bedeutet süße Bohnensauce?",["tián miàn jiàng","jiāo yán","bái táng","suàn ní"],0],
+["Welche Vokabel bedeutet Lotusblatt-Pfannkuchen?",["hé yè bǐng","cōng sī","yā gān","sū"],0],
+["Welche Vokabel bedeutet Entenleber?",["yā gān","yā jià","xiǎo yā","kǎo yā"],0],
+["Welche Vokabel bedeutet knusprig?",["sū","shuǐ","qián","yán"],0],
+["Welche Vokabel bedeutet Geld?",["qián","yuán","jiǎo","fēn"],0],
+["Welche Vokabel bedeutet kleine Ente?",["xiǎo yā","yā gān","yā jià","kǎo yā"],0],
+["Welche Vokabel bedeutet Pfeffersalz?",["jiāo yán","bái táng","shuǐ","tián miàn jiàng"],0],
+["Welche Vokabel bedeutet Frühlingszwiebel-Streifen?",["cōng sī","suàn ní","yā gān","yán"],0],
+["Welche Vokabel bedeutet ein Yuan?",["yī yuán","wǔ jiǎo","qián","fēn"],0]
+]}
 ];
 
-document.getElementById("words").innerHTML =
-  vocabulary.map(w => `
-    <div class="word">
-      <span class="pinyin">${w[0]}</span>
-      <span class="meaning">${w[1]}</span>
-    </div>
-  `).join("");
+let allQuestions=categories.flatMap((c,ci)=>c.questions.map((q,qi)=>({
+category:c.name,q:q[0],answers:q[1],correct:q[2],id:ci+"_"+qi
+})));
 
-function showPage(id,btn){
-  document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  if(btn) btn.classList.add("active");
+function msg(id,text){document.getElementById(id).textContent=text}
+function show(id){document.getElementById(id).classList.remove("hidden")}
+function hide(id){document.getElementById(id).classList.add("hidden")}
+function cleanName(){return document.getElementById("name").value.trim().slice(0,18)}
+function makeCode(){return String(Math.floor(100000+Math.random()*900000))}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+
+async function boot(){
+ try{const cred=await signInAnonymously(auth);uid=cred.user.uid;}
+ catch(e){msg("entryMsg","Anmeldung fehlgeschlagen: "+e.message);}
+}
+await boot();
+
+window.createGame=async()=>{
+ if(!uid)return msg("entryMsg","Bitte Seite neu laden und erneut versuchen.");
+ const name=cleanName();if(!name)return msg("entryMsg","Bitte gib zuerst deinen Namen ein.");
+ try{
+  let code=makeCode(),r=ref(db,"rooms/"+code);
+  let exists=await get(r);
+  while(exists.exists()){code=makeCode();r=ref(db,"rooms/"+code);exists=await get(r);}
+  roomCode=code;isHost=true;
+  await set(r,{host:uid,status:"lobby",questionIndex:-1,createdAt:Date.now()});
+  await set(ref(db,`rooms/${code}/players/${uid}`),{name,score:0,joinedAt:Date.now()});
+  enterRoom();
+ }catch(e){msg("entryMsg","Fehler: "+e.message);}
+};
+
+window.joinGame=async()=>{
+ if(!uid)return msg("entryMsg","Bitte Seite neu laden.");
+ const name=cleanName(),code=document.getElementById("codeInput").value.trim();
+ if(!name)return msg("entryMsg","Bitte gib deinen Namen ein.");
+ if(!/^\d{6}$/.test(code))return msg("entryMsg","Bitte gib einen sechsstelligen Spielcode ein.");
+ try{
+  const r=ref(db,"rooms/"+code),snap=await get(r);
+  if(!snap.exists())return msg("entryMsg","Diesen Spielcode gibt es nicht.");
+  if(snap.val().status!=="lobby")return msg("entryMsg","Das Quiz hat bereits begonnen.");
+  roomCode=code;isHost=false;
+  await set(ref(db,`rooms/${code}/players/${uid}`),{name,score:0,joinedAt:Date.now()});
+  enterRoom();
+ }catch(e){msg("entryMsg","Fehler: "+e.message);}
+};
+
+function enterRoom(){
+ hide("entry");show("lobby");
+ document.getElementById("roomCode").textContent=roomCode;
+ if(isHost)show("startBtn");
+ stopRoom=onValue(ref(db,"rooms/"+roomCode),snap=>{
+  if(!snap.exists())return;
+  roomData=snap.val();
+  msg("roomStatus",roomData.status==="lobby"?"Warte auf den Spielstart ...":roomData.status==="finished"?"Quiz beendet!":"Quiz läuft!");
+  if(roomData.status==="playing"){show("quiz");hide("lobby");renderQuestion();}
+  if(roomData.status==="finished"){hide("quiz");hide("lobby");show("results");renderFinal();}
+ });
+ stopPlayers=onValue(ref(db,`rooms/${roomCode}/players`),snap=>{
+  const players=snap.val()||{};
+  document.getElementById("players").innerHTML=Object.entries(players).map(([id,p])=>
+   `<div class="player"><span>${escapeHTML(p.name||"Spieler")}${id===roomData?.host?" 👑":""}</span><b>${p.score||0} ⭐</b></div>`
+  ).join("");
+  renderFinal();
+ });
 }
 
-const questions = [
-  {q:"Was bedeutet kǎo yā?",a:["Pekingente","Wasser","Zucker","Gurke"],c:0},
-  {q:"Was bedeutet shuǐ?",a:["Ente","Wasser","Knoblauch","Geld"],c:1},
-  {q:"Was bedeutet bái táng?",a:["Gurkenstreifen","Entenleber","Weißer Zucker","Pfannkuchen"],c:2},
-  {q:"Was bedeutet suàn ní?",a:["Knoblauchpaste","Wasser","Pekingente","Süße Sauce"],c:0},
-  {q:"Was bedeutet qián?",a:["Yuan","Geld","Jiao","Wasser"],c:1},
-  {q:"Was bedeutet yuán?",a:["Geld","Jiao","Yuan","Wasser"],c:2},
-  {q:"Was bedeutet huáng guā tiáo?",a:["Gurkenstreifen","Zucker","Entenleber","Zwiebeln"],c:0},
-  {q:"Was bedeutet hé yè bǐng?",a:["Pfeffersalz","Lotusblatt-Pfannkuchen","Knoblauchpaste","Kleine Ente"],c:1},
-  {q:"Was bedeutet yán?",a:["Salz","Wasser","Geld","Ente"],c:0},
-  {q:"Was bedeutet cōng sī?",a:["Zucker","Frühlingszwiebel-Streifen","Knusprig","Gurke"],c:1},
-  {q:"Wie viele Jiao sind ein Yuan?",a:["5","10","20","100"],c:1},
-  {q:"Wie viele Fen sind ein Jiao?",a:["2","5","10","20"],c:2}
-];
+window.startGame=async()=>{
+ if(!isHost)return;
+ await update(ref(db,"rooms/"+roomCode),{status:"playing",questionIndex:0});
+};
 
-let current=0;
-let points=0;
-let started=false;
-let locked=false;
-
-function loadQuestion(){
-  locked=false;
-  document.getElementById("feedback").textContent="";
-  document.getElementById("next").style.display="none";
-  document.getElementById("progressText").textContent=
-    `Frage ${current+1} von ${questions.length}`;
-  document.getElementById("bar").style.width=
-    (current/questions.length*100)+"%";
-  document.getElementById("question").textContent=questions[current].q;
-  document.getElementById("answers").innerHTML="";
-
-  questions[current].a.forEach((answer,i)=>{
-    const b=document.createElement("button");
-    b.className="answer";
-    b.textContent=answer;
-    b.onclick=()=>checkAnswer(i);
-    document.getElementById("answers").appendChild(b);
-  });
-
-  document.getElementById("score").textContent="⭐ Punkte: "+points;
+function renderQuestion(){
+ if(!roomData||roomData.status!=="playing")return;
+ const index=roomData.questionIndex;
+ if(index<0||index>=allQuestions.length)return;
+ if(currentQuestion===index)return;
+ currentQuestion=index;answered=false;
+ const q=allQuestions[index];
+ msg("categoryLabel",q.category);
+ msg("questionCount",`Frage ${index+1} von ${allQuestions.length}`);
+ msg("questionText",q.q);
+ document.getElementById("bar").style.width=(index/allQuestions.length*100)+"%";
+ document.getElementById("answers").innerHTML="";
+ msg("answerMsg","");
+ hide("nextBtn");
+ q.answers.forEach((a,i)=>{
+  const b=document.createElement("button");b.className="answer";b.textContent=a;
+  b.onclick=()=>submitAnswer(i,b);document.getElementById("answers").appendChild(b);
+ });
 }
 
-function startQuiz(){
-  current=0;
-  points=0;
-  started=true;
-  document.getElementById("next").textContent="Weiter →";
-  document.getElementById("next").onclick=nextQuestion;
-  loadQuestion();
-}
-
-function checkAnswer(i){
-  if(locked)return;
-  locked=true;
-
-  const correct=i===questions[current].c;
-  if(correct)points++;
-
-  document.getElementById("feedback").textContent=
-    correct
-    ? "🎉 Richtig! Sehr gut!"
-    : "💡 Richtig wäre: "+questions[current].a[questions[current].c];
-
-  document.getElementById("score").textContent="⭐ Punkte: "+points;
-  document.getElementById("next").style.display="inline-block";
-}
-
-function nextQuestion(){
-  if(!started){
-    startQuiz();
-    return;
+async function submitAnswer(choice,button){
+ if(answered)return;answered=true;
+ document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+ const q=allQuestions[currentQuestion],correct=choice===q.correct;
+ const answerRef=ref(db,`rooms/${roomCode}/answers/${uid}/${currentQuestion}`);
+ try{
+  const result=await runTransaction(answerRef,current=>current===null?{choice,correct,at:Date.now()}:current);
+  if(result.committed&&correct){
+   await runTransaction(ref(db,`rooms/${roomCode}/players/${uid}/score`),s=>(s||0)+1);
   }
-  if(!locked)return;
-
-  current++;
-
-  if(current>=questions.length){
-    document.getElementById("bar").style.width="100%";
-    document.getElementById("progressText").textContent="Quiz abgeschlossen!";
-    document.getElementById("question").textContent="🏆 Super gemacht!";
-    document.getElementById("answers").innerHTML="";
-    document.getElementById("feedback").textContent=
-      `Du hast ${points} von ${questions.length} Punkten erreicht!`;
-    document.getElementById("next").textContent="Nochmal spielen";
-    document.getElementById("next").onclick=startQuiz;
-    started=false;
-    return;
-  }
-
-  loadQuestion();
+  msg("answerMsg",result.committed?(correct?"🎉 Richtig! +1 Punkt":"💡 Leider falsch!"):"Du hast schon geantwortet.");
+ }catch(e){msg("answerMsg","Antwort konnte nicht gespeichert werden: "+e.message);}
+ if(isHost)show("nextBtn");
 }
+
+window.nextQuestion=async()=>{
+ if(!isHost)return;
+ const next=(roomData?.questionIndex??0)+1;
+ if(next>=allQuestions.length){
+  await update(ref(db,"rooms/"+roomCode),{status:"finished"});
+ }else{
+  currentQuestion=-1;
+  await update(ref(db,"rooms/"+roomCode),{questionIndex:next});
+ }
+};
+
+function renderFinal(){
+ if(!roomCode)return;
+ get(ref(db,`rooms/${roomCode}/players`)).then(s=>{
+  const p=s.val()||{};
+  const sorted=Object.values(p).sort((a,b)=>(b.score||0)-(a.score||0));
+  document.getElementById("finalPlayers").innerHTML=sorted.map((x,i)=>
+   `<div class="player"><span>${i+1}. ${escapeHTML(x.name||"Spieler")}</span><b>${x.score||0} ⭐</b></div>`
+  ).join("");
+ });
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 </script>
 </body>
 </html>
+
